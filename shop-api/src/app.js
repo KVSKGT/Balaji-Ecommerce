@@ -4,15 +4,20 @@ const helmet = require('helmet');
 require('dotenv').config();
 
 const app = express();
+const routes = require('./routes');
+const errorHandler = require('./middleware/errorHandler'); // NEW
 
-// Middleware
-app.use(helmet()); // Secures HTTP headers
-app.use(cors()); // Enables Cross-Origin Resource Sharing
-app.use(express.json()); // Parses incoming JSON payloads
+app.use(helmet());
+app.use(cors());
+app.use(express.json());
 
-// Health Check Route
+app.use('/api', routes);
+
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'success', message: 'ShopAPI is running securely.' });
 });
+
+// NEW: Global error handler must be the very last middleware
+app.use(errorHandler);
 
 module.exports = app;
