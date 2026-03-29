@@ -2,16 +2,22 @@ require('dotenv').config();
 
 module.exports = {
   development: {
-    use_env_variable: 'DB_URL',
+    username: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    host: process.env.DB_HOST,
     dialect: 'postgres',
-    logging: false // Changes to true if you want to see SQL queries in the terminal
+    logging: false
   },
   test: {
-    use_env_variable: 'DB_URL',
+    username: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: 'shopapi_test',
+    host: process.env.DB_HOST,
     dialect: 'postgres'
   },
   production: {
-    use_env_variable: 'DB_URL',
+    use_env_variable: 'DATABASE_URL',
     dialect: 'postgres',
     dialectOptions: {
       ssl: {

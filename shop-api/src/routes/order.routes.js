@@ -11,5 +11,5 @@ router.post('/checkout', orderController.processCheckout);
 
 // Get the user's order history
 router.get('/', orderController.getMyOrders);
-
+router.get('/my-orders', authenticate, orderController.getMyOrders);
 module.exports = router;

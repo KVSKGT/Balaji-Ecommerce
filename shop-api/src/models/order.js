@@ -11,7 +11,7 @@ module.exports = (sequelize, DataTypes) => {
   Order.init({
     id: { type: DataTypes.UUID, primaryKey: true, defaultValue: DataTypes.UUIDV4 },
     user_id: { type: DataTypes.UUID, allowNull: false },
-    status: { type: DataTypes.ENUM('PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'), defaultValue: 'PENDING' },
+    status: { type: DataTypes.ENUM('PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED','PAID'), defaultValue: 'PENDING',allowNull:false },
     total: { type: DataTypes.DECIMAL(10, 2), allowNull: false }
   }, { 
     sequelize, 
