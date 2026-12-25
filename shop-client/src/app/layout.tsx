@@ -20,10 +20,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${inter.className} bg-slate-950 text-slate-50 antialiased min-h-screen flex flex-col`}>
+      <body className={`${inter.className} bg-slate-950 text-slate-50 antialiased min-h-screen flex flex-col overflow-x-clip`}>
         <Navbar />
         <NameOnboardingModal />
-        <main className="flex-1 container mx-auto px-4 py-8">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
           {children}
         </main>
         <Footer />

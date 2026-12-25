@@ -36,12 +36,12 @@ export default async function NewProductPage({
   const categories = await fetchCategories()
 
   return (
-    <div className="max-w-2xl mx-auto py-8">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold">Add New Product</h1>
+    <div className="max-w-2xl mx-auto py-3 sm:py-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold">Add New Product</h1>
       </div>
 
-      <form action={createProduct} className="bg-slate-900 border border-slate-800 rounded-xl p-8 shadow-xl">
+      <form action={createProduct} className="bg-slate-900 border border-slate-800 rounded-xl p-5 sm:p-8 shadow-xl">
         {message && (
           <div className="mb-6 p-4 bg-red-900/50 border border-red-500/50 text-red-200 rounded-lg text-sm">
             {message}

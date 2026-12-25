@@ -9,9 +9,9 @@ export default async function LoginPage({
   const { message } = await searchParams
 
   return (
-    <div className="flex-1 flex flex-col w-full px-8 sm:max-w-md justify-center gap-2 mx-auto mt-20">
-      <form action={login} className="flex-1 flex flex-col w-full justify-center gap-4 text-slate-50">
-        <h1 className="text-3xl font-bold mb-4">Welcome Back</h1>
+    <div className="flex-1 flex flex-col w-full max-w-md justify-center mx-auto mt-6 sm:mt-16">
+      <form action={login} className="flex flex-col w-full gap-4 text-slate-50 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8 shadow-xl">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-1">Welcome Back</h1>
 
         <label className="text-md" htmlFor="email">
           Email

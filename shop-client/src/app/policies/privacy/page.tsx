@@ -1,7 +1,7 @@
 export default function PrivacyPolicyPage() {
   return (
-    <div className="max-w-3xl mx-auto py-8 space-y-5 text-sm leading-relaxed text-slate-300">
-      <h1 className="text-3xl font-bold text-amber-300">Privacy Policy</h1>
+    <div className="max-w-3xl mx-auto py-4 sm:py-8 space-y-5 text-sm leading-relaxed text-slate-300 break-words">
+      <h1 className="text-2xl sm:text-3xl font-bold text-amber-300">Privacy Policy</h1>
       <p className="text-xs text-slate-500">Last updated: December 25, 2026</p>
 
       <p>

@@ -42,9 +42,9 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col w-full px-8 sm:max-w-md justify-center gap-2 mx-auto mt-20">
-      <form onSubmit={handleReset} className="flex flex-col w-full gap-4 text-slate-50">
-        <h1 className="text-3xl font-bold mb-1">Reset Password</h1>
+    <div className="flex-1 flex flex-col w-full max-w-md justify-center mx-auto mt-6 sm:mt-16">
+      <form onSubmit={handleReset} className="flex flex-col w-full gap-4 text-slate-50 rounded-2xl border border-slate-800 bg-slate-900/70 p-6 sm:p-8 shadow-xl">
+        <h1 className="text-2xl sm:text-3xl font-bold mb-1">Reset Password</h1>
         <p className="text-sm text-slate-400 mb-2">
           Choose a new password for your Balaji account.
         </p>

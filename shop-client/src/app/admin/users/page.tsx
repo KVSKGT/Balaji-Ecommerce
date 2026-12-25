@@ -217,9 +217,9 @@ export default function AdminUsersPage() {
 
   return (
     <div className="py-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-slate-100">Customers & Orders</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">Customers & Orders</h1>
           <p className="text-sm text-slate-400 mt-1">
             Select a customer to view their order history and update delivery status.
           </p>
@@ -242,7 +242,7 @@ export default function AdminUsersPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left column: Users list */}
-        <aside className="lg:col-span-4 rounded-xl border border-slate-800 bg-slate-900 overflow-hidden flex flex-col max-h-[75vh]">
+        <aside className="lg:col-span-4 rounded-xl border border-slate-800 bg-slate-900 overflow-hidden flex flex-col max-h-72 lg:max-h-[75vh]">
           <div className="p-4 border-b border-slate-800">
             <input
               type="search"
@@ -341,16 +341,16 @@ export default function AdminUsersPage() {
                         key={order.id}
                         className="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden"
                       >
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-5 py-4 bg-slate-950/60 border-b border-slate-800">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 px-4 sm:px-5 py-4 bg-slate-950/60 border-b border-slate-800">
                           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                             <span className="font-semibold text-slate-100">
                               Order #{order.id}
                             </span>
-                            <span className="text-slate-400">
+                            <span className="text-slate-400 text-xs sm:text-sm">
                               {formatDate(order.created_at)}
                             </span>
                             {order.razorpay_order_id && (
-                              <span className="text-xs text-slate-500 font-mono">
+                              <span className="text-xs text-slate-500 font-mono break-all">
                                 Ref: {order.razorpay_order_id}
                               </span>
                             )}
@@ -402,9 +402,9 @@ export default function AdminUsersPage() {
                           ))}
                         </div>
 
-                        <div className="px-5 py-3 bg-slate-950/40 border-t border-slate-800 space-y-2.5">
+                        <div className="px-4 sm:px-5 py-3 bg-slate-950/40 border-t border-slate-800 space-y-2.5">
                           {order.shipping_address && (
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-slate-400 break-words">
                               <span className="text-slate-300 font-medium">Ship to:</span>{" "}
                               {order.shipping_name} ({order.shipping_phone}) — {order.shipping_address}
                             </p>

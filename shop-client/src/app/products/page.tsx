@@ -232,6 +232,7 @@ export default function ProductsPage() {
   const [maxPrice, setMaxPrice] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   useEffect(() => {
     const supabase = createClient()
@@ -302,11 +303,14 @@ export default function ProductsPage() {
     setMaxPrice('')
   }
 
+  const activeFilterCount =
+    selectedCategories.length + (minPrice.trim() ? 1 : 0) + (maxPrice.trim() ? 1 : 0)
+
   return (
-    <div className="py-8">
-      <div className="flex items-center justify-between mb-8">
+    <div className="py-3 sm:py-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 sm:mb-8">
         <div>
-          <h1 className="text-3xl font-bold text-slate-100">Collection</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">Collection</h1>
           <p className="text-sm text-slate-400 mt-1">
             Explore Balaji&apos;s handcrafted imitation jewellery.
           </p>
@@ -314,16 +318,43 @@ export default function ProductsPage() {
         {isAdmin && (
           <Link
             href="/products/new"
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors text-sm font-medium text-white"
+            className="inline-flex items-center justify-center self-start sm:self-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-md transition-colors text-sm font-medium text-white whitespace-nowrap"
           >
             + New Product
           </Link>
         )}
       </div>
 
-      <div className="flex flex-col md:flex-row gap-8">
-        <aside className="w-full md:w-64 space-y-8 shrink-0">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+      {/* Mobile Search + Collapsible Filters Toggle */}
+      <div className="md:hidden mb-4 flex items-center gap-2">
+        <input
+          type="search"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search jewellery..."
+          className="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-slate-50"
+        />
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((prev) => !prev)}
+          className="inline-flex items-center gap-1.5 shrink-0 px-3.5 py-2.5 rounded-lg border border-slate-700 bg-slate-900 text-sm font-medium text-slate-200 hover:bg-slate-800"
+        >
+          <span>Filters</span>
+          {activeFilterCount > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-600 text-white text-[10px] font-bold">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-6 md:gap-8">
+        <aside
+          className={`${
+            filtersOpen ? 'block' : 'hidden'
+          } md:block w-full md:w-64 space-y-6 md:space-y-8 shrink-0 rounded-xl md:rounded-none border border-slate-800 md:border-0 bg-slate-900/70 md:bg-transparent p-4 md:p-0`}
+        >
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3 md:pb-4">
             <h3 className="font-semibold text-slate-300 uppercase tracking-wider text-sm">Filters</h3>
             <button
               type="button"
@@ -335,7 +366,7 @@ export default function ProductsPage() {
             </button>
           </div>
 
-          <div>
+          <div className="hidden md:block">
             <h3 className="font-semibold mb-3 text-slate-300 uppercase tracking-wider text-sm">Search</h3>
             <input
               type="search"
@@ -349,10 +380,10 @@ export default function ProductsPage() {
           {categories.length > 0 && (
             <div>
               <h3 className="font-semibold mb-3 text-slate-300 uppercase tracking-wider text-sm">Category</h3>
-              <ul className="space-y-2">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2">
                 {categories.map((cat) => (
                   <li key={cat.id}>
-                    <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer hover:text-white">
+                    <label className="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer hover:text-white py-0.5">
                       <input
                         type="checkbox"
                         checked={selectedCategories.includes(cat.id)}
@@ -376,22 +407,30 @@ export default function ProductsPage() {
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
                 placeholder="Min"
-                className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500 text-slate-50"
+                className="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 text-slate-50"
               />
-              <span className="text-slate-500">to</span>
+              <span className="text-slate-500 shrink-0">to</span>
               <input
                 type="number"
                 min="0"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
                 placeholder="Max"
-                className="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:border-indigo-500 text-slate-50"
+                className="w-full min-w-0 bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm focus:outline-none focus:border-indigo-500 text-slate-50"
               />
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(false)}
+            className="md:hidden w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium"
+          >
+            Show Results
+          </button>
         </aside>
 
-        <main className="flex-1">
+        <main className="flex-1 min-w-0">
           {error && (
             <div className="mb-6 p-4 bg-red-900/40 border border-red-500/50 text-red-200 rounded-lg text-sm">
               {error}
@@ -401,13 +440,13 @@ export default function ProductsPage() {
           {loading ? (
             <div className="p-10 text-center text-slate-400">Loading collection...</div>
           ) : products.length === 0 ? (
-            <div className="p-10 bg-slate-900 border border-slate-800 rounded-xl text-center text-slate-400">
+            <div className="p-8 sm:p-10 bg-slate-900 border border-slate-800 rounded-xl text-center text-slate-400">
               {hasFilters
                 ? 'No jewellery pieces found matching your search or filters.'
                 : 'No jewellery pieces added yet. Check back soon!'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {products.map((product) => (
                 <ProductCard
                   key={product.id}

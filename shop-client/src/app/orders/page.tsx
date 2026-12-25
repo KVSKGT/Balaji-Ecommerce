@@ -130,14 +130,14 @@ export default function OrdersPage() {
   }
 
   return (
-    <div className="container mx-auto p-4 sm:p-8 max-w-4xl">
-      <div className="flex items-center justify-between mb-8">
-        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-300 to-yellow-500">
+    <div className="mx-auto py-3 sm:py-6 max-w-4xl">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-amber-300 to-yellow-500">
           Your Orders
         </h1>
         <Link
           href="/products"
-          className="text-sm text-indigo-400 hover:text-indigo-300 font-medium transition-colors"
+          className="text-sm text-indigo-400 hover:text-indigo-300 font-medium transition-colors whitespace-nowrap"
         >
           Continue Shopping →
         </Link>
@@ -166,20 +166,20 @@ export default function OrdersPage() {
               key={order.id}
               className="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4 bg-slate-950/60 border-b border-slate-800">
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-slate-950/60 border-b border-slate-800">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                   <div>
                     <span className="text-slate-500">Order </span>
                     <span className="font-semibold text-slate-100">#{order.id}</span>
                   </div>
-                  <div className="text-slate-400">{formatOrderDate(order.created_at)}</div>
+                  <div className="text-slate-400 text-xs sm:text-sm">{formatOrderDate(order.created_at)}</div>
                   {order.invoice_number && (
-                    <div className="text-xs text-slate-500 font-mono">
+                    <div className="text-xs text-slate-500 font-mono break-all">
                       Invoice: {order.invoice_number}
                     </div>
                   )}
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center justify-between sm:justify-end gap-3">
                   <span
                     className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${getStatusBadgeClasses(
                       order.status
@@ -195,7 +195,7 @@ export default function OrdersPage() {
 
               <div className="divide-y divide-slate-800">
                 {order.items.map((item) => (
-                  <div key={item.id} className="flex items-center gap-4 px-6 py-4">
+                  <div key={item.id} className="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-4">
                     {item.product?.image_url ? (
                       <img
                         src={item.product.image_url}
@@ -222,8 +222,8 @@ export default function OrdersPage() {
                 ))}
               </div>
 
-              <div className="px-6 py-3.5 bg-slate-950/40 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="text-xs text-slate-400">
+              <div className="px-4 sm:px-6 py-3.5 bg-slate-950/40 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-slate-400 break-words">
                   {order.shipping_address ? (
                     <>
                       <span className="text-slate-300 font-medium">Deliver to:</span>{" "}
@@ -237,7 +237,7 @@ export default function OrdersPage() {
                   type="button"
                   disabled={downloadingId === order.id}
                   onClick={() => handleInvoice(order.id)}
-                  className="px-3.5 py-1.5 rounded-md border border-indigo-500/40 bg-indigo-950/50 hover:bg-indigo-900/60 text-indigo-200 text-xs font-semibold transition-colors whitespace-nowrap disabled:opacity-50"
+                  className="w-full sm:w-auto px-3.5 py-2 sm:py-1.5 rounded-md border border-indigo-500/40 bg-indigo-950/50 hover:bg-indigo-900/60 text-indigo-200 text-xs font-semibold transition-colors whitespace-nowrap disabled:opacity-50"
                 >
                   {downloadingId === order.id ? "Preparing..." : "Download GST Invoice"}
                 </button>

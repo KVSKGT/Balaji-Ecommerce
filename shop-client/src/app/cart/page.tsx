@@ -396,9 +396,9 @@ export default function CartPage() {
   }
 
   return (
-    <div className="container mx-auto p-4 sm:p-8 max-w-4xl">
+    <div className="mx-auto py-3 sm:py-6 max-w-4xl">
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
-      <h1 className="text-3xl font-bold mb-8 bg-clip-text text-transparent bg-gradient-to-r from-amber-300 to-yellow-500">
+      <h1 className="text-2xl sm:text-3xl font-bold mb-6 sm:mb-8 bg-clip-text text-transparent bg-gradient-to-r from-amber-300 to-yellow-500">
         Your Cart
       </h1>
 
@@ -438,64 +438,68 @@ export default function CartPage() {
             return (
               <div
                 key={item.id}
-                className="flex flex-col sm:flex-row items-center gap-6 p-4 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 transition-colors"
+                className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 p-4 rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 transition-colors"
               >
-                {item.product.image_url ? (
-                  <img
-                    src={item.product.image_url}
-                    alt={item.product.name}
-                    className="w-24 h-24 object-cover rounded-lg"
-                  />
-                ) : (
-                  <div className="w-24 h-24 bg-slate-800 rounded-lg flex items-center justify-center text-slate-500 text-sm">
-                    No Image
-                  </div>
-                )}
-                <div className="flex-1 text-center sm:text-left">
-                  <h3 className="text-xl font-semibold text-slate-100">{item.product.name}</h3>
-                  <p className="text-amber-300 font-medium">
-                    ₹{Number(item.product.price).toFixed(2)}
-                  </p>
-                  {typeof stock === "number" && (
-                    <p className="text-xs text-slate-400 mt-1">
-                      {stock <= 0 ? "Out of stock" : `${stock} available in stock`}
-                    </p>
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  {item.product.image_url ? (
+                    <img
+                      src={item.product.image_url}
+                      alt={item.product.name}
+                      className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-lg shrink-0"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 bg-slate-800 rounded-lg flex items-center justify-center text-slate-500 text-xs shrink-0">
+                      No Image
+                    </div>
                   )}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-base sm:text-xl font-semibold text-slate-100 break-words">{item.product.name}</h3>
+                    <p className="text-amber-300 font-medium text-sm sm:text-base mt-0.5">
+                      ₹{Number(item.product.price).toFixed(2)}
+                    </p>
+                    {typeof stock === "number" && (
+                      <p className="text-xs text-slate-400 mt-1">
+                        {stock <= 0 ? "Out of stock" : `${stock} available in stock`}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t border-slate-800 sm:border-0">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      className="w-9 h-9 rounded-full border border-slate-700 text-slate-200 flex items-center justify-center hover:bg-slate-800 transition-colors"
+                      aria-label="Decrease quantity"
+                    >
+                      -
+                    </button>
+                    <span className="w-7 text-center font-medium text-slate-100">{item.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      disabled={atStockLimit}
+                      className="w-9 h-9 rounded-full border border-slate-700 text-slate-200 flex items-center justify-center hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      aria-label="Increase quantity"
+                      title={atStockLimit ? "Maximum available stock reached" : "Increase quantity"}
+                    >
+                      +
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                    className="w-8 h-8 rounded-full border border-slate-700 text-slate-200 flex items-center justify-center hover:bg-slate-800 transition-colors"
-                    aria-label="Decrease quantity"
+                    onClick={() => removeRow(item.id)}
+                    className="text-red-400 hover:text-red-300 text-sm font-medium px-3 py-2 hover:bg-red-950/50 rounded-lg transition-colors"
                   >
-                    -
-                  </button>
-                  <span className="w-8 text-center font-medium text-slate-100">{item.quantity}</span>
-                  <button
-                    type="button"
-                    onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                    disabled={atStockLimit}
-                    className="w-8 h-8 rounded-full border border-slate-700 text-slate-200 flex items-center justify-center hover:bg-slate-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                    aria-label="Increase quantity"
-                    title={atStockLimit ? "Maximum available stock reached" : "Increase quantity"}
-                  >
-                    +
+                    Remove
                   </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeRow(item.id)}
-                  className="text-red-400 hover:text-red-300 font-medium px-4 py-2 hover:bg-red-950/50 rounded-lg transition-colors"
-                >
-                  Remove
-                </button>
               </div>
             );
           })}
 
           {/* Delivery Address & Phone Section */}
-          <section className="p-6 bg-slate-900 rounded-xl border border-slate-800 space-y-5">
+          <section className="p-4 sm:p-6 bg-slate-900 rounded-xl border border-slate-800 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-xl font-semibold text-slate-100">Delivery Address & Phone</h2>
               <span className="text-xs text-slate-400">
@@ -673,7 +677,7 @@ export default function CartPage() {
             </div>
           </div>
 
-          <div className="p-6 bg-slate-900 rounded-xl border border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="p-4 sm:p-6 bg-slate-900 rounded-xl border border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="text-2xl font-bold text-slate-100">
               Total: <span className="text-amber-300">₹{total.toFixed(2)}</span>
             </div>
