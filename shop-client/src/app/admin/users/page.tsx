@@ -1,15 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
 import { API_BASE_URL, ADMIN_EMAIL } from "@/lib/config";
 import { downloadGstInvoice } from "@/lib/invoice";
 
-type OrderStatus = "PENDING" | "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+type OrderStatus = "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 
 const ORDER_STATUS_OPTIONS: OrderStatus[] = [
-  "PENDING",
   "PAID",
   "SHIPPED",
   "DELIVERED",
@@ -95,6 +94,8 @@ export default function AdminUsersPage() {
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const ordersSectionRef = useRef<HTMLElement>(null);
+  const selectedRequestRef = useRef(0);
 
   useEffect(() => {
     const supabase = createClient();
@@ -155,15 +156,22 @@ export default function AdminUsersPage() {
 
   const handleSelectUser = async (userId: string) => {
     if (!token) return;
+    const reqId = ++selectedRequestRef.current;
     setSelectedUserId(userId);
     setOrders([]);
     setError(null);
     setNotice(null);
     setLoadingOrders(true);
+    if (window.innerWidth < 1024) {
+      window.setTimeout(() => {
+        ordersSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 50);
+    }
     try {
       const res = await fetch(`${API_BASE_URL}/admin/users/${userId}/orders`, {
         headers: { Authorization: `Bearer ${token}` },
       });
+      if (reqId !== selectedRequestRef.current) return;
       if (!res.ok) {
         const data = await res.json().catch(() => null);
         setError(data?.detail || "Failed to load orders for this user.");
@@ -172,9 +180,12 @@ export default function AdminUsersPage() {
       const data: Order[] = await res.json();
       setOrders(data);
     } catch {
+      if (reqId !== selectedRequestRef.current) return;
       setError("Network error while loading orders.");
     } finally {
-      setLoadingOrders(false);
+      if (reqId === selectedRequestRef.current) {
+        setLoadingOrders(false);
+      }
     }
   };
 
@@ -296,7 +307,7 @@ export default function AdminUsersPage() {
         </aside>
 
         {/* Right column: Selected user's orders */}
-        <section className="lg:col-span-8">
+        <section ref={ordersSectionRef} className="lg:col-span-8 scroll-mt-20">
           {!selectedUser ? (
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-12 text-center text-slate-400">
               Select a customer from the left to inspect their orders and delivery status.
@@ -349,6 +360,11 @@ export default function AdminUsersPage() {
                             <span className="text-slate-400 text-xs sm:text-sm">
                               {formatDate(order.created_at)}
                             </span>
+                            {order.invoice_number && (
+                              <span className="text-xs text-slate-500 font-mono break-all">
+                                Invoice: {order.invoice_number}
+                              </span>
+                            )}
                             {order.razorpay_order_id && (
                               <span className="text-xs text-slate-500 font-mono break-all">
                                 Ref: {order.razorpay_order_id}

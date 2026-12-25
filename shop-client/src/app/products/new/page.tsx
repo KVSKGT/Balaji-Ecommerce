@@ -2,13 +2,9 @@ import { createProduct } from './actions'
 import { createClient } from '@/utils/supabase/server'
 import { API_BASE_URL, ADMIN_EMAIL } from '@/lib/config'
 import { ImageDropzone } from '@/components/ImageDropzone'
+import { CategorySelect, type CategoryOption } from '@/components/CategorySelect'
+import { SubmitButton } from '@/components/SubmitButton'
 import { redirect } from 'next/navigation'
-
-interface CategoryOption {
-  id: number
-  name: string
-  slug: string
-}
 
 async function fetchCategories(): Promise<CategoryOption[]> {
   try {
@@ -98,24 +94,7 @@ export default async function NewProductPage({
             </div>
           </div>
 
-          <div>
-            <label htmlFor="category_id" className="block text-sm font-medium text-slate-300 mb-2">
-              Category
-            </label>
-            <select
-              id="category_id"
-              name="category_id"
-              defaultValue=""
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 focus:outline-none focus:border-indigo-500 transition-colors text-slate-100"
-            >
-              <option value="">Select a category...</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CategorySelect initialCategories={categories} />
 
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-slate-300 mb-2">
@@ -133,12 +112,7 @@ export default async function NewProductPage({
           <ImageDropzone name="image" label="Product Image" />
 
           <div className="pt-4 flex justify-end">
-            <button
-              type="submit"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-8 rounded-lg transition-colors"
-            >
-              Create Product
-            </button>
+            <SubmitButton label="Create Product" pendingLabel="Creating Product..." />
           </div>
         </div>
       </form>

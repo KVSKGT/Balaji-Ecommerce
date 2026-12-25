@@ -74,13 +74,25 @@ async def get_product(product_id: int, db: AsyncSession = Depends(get_db)):
     return product
 
 
+def _parse_optional_category_id(raw: Optional[str]) -> Optional[int]:
+    if raw is None:
+        return None
+    cleaned = raw.strip()
+    if not cleaned or cleaned.lower() == "null":
+        return None
+    try:
+        return int(cleaned)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid category ID")
+
+
 @router.post("", response_model=ProductResponse)
 async def create_product(
     name: str = Form(...),
     price: float = Form(...),
     stock_quantity: int = Form(0),
     description: Optional[str] = Form(None),
-    category_id: Optional[int] = Form(None),
+    category_id: Optional[str] = Form(None),
     image: Optional[UploadFile] = File(None),
     db: AsyncSession = Depends(get_db),
     admin_user: dict = Depends(get_admin_user),
@@ -93,7 +105,8 @@ async def create_product(
     if stock_quantity < 0:
         raise HTTPException(status_code=400, detail="Quantity cannot be negative")
 
-    await _validate_category(db, category_id)
+    parsed_category_id = _parse_optional_category_id(category_id)
+    await _validate_category(db, parsed_category_id)
 
     clean_description = None
     if description and description.strip() and description.strip().lower() != "null":
@@ -111,7 +124,7 @@ async def create_product(
             price=price,
             stock_quantity=stock_quantity,
             description=clean_description,
-            category_id=category_id,
+            category_id=parsed_category_id,
             image_url=image_url,
             is_active=True,
         )
@@ -136,7 +149,7 @@ async def update_product(
     price: float = Form(...),
     stock_quantity: int = Form(0),
     description: Optional[str] = Form(None),
-    category_id: Optional[int] = Form(None),
+    category_id: Optional[str] = Form(None),
     image: Optional[UploadFile] = File(None),
     db: AsyncSession = Depends(get_db),
     admin_user: dict = Depends(get_admin_user),
@@ -153,7 +166,8 @@ async def update_product(
     if stock_quantity < 0:
         raise HTTPException(status_code=400, detail="Quantity cannot be negative")
 
-    await _validate_category(db, category_id)
+    parsed_category_id = _parse_optional_category_id(category_id)
+    await _validate_category(db, parsed_category_id)
 
     clean_description = None
     if description and description.strip() and description.strip().lower() != "null":
@@ -172,7 +186,7 @@ async def update_product(
         product.price = price
         product.stock_quantity = stock_quantity
         product.description = clean_description
-        product.category_id = category_id
+        product.category_id = parsed_category_id
         db.add(product)
         await db.commit()
         product = await _fetch_product(db, product.id)

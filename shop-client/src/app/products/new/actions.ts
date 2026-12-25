@@ -5,12 +5,24 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { API_BASE_URL, ADMIN_EMAIL } from '@/lib/config'
 
+async function extractErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const text = await response.text()
+    if (!text) return fallback
+    const parsed = JSON.parse(text)
+    if (typeof parsed?.detail === 'string') return parsed.detail
+    if (Array.isArray(parsed?.detail) && parsed.detail[0]?.msg) return parsed.detail[0].msg
+    return text
+  } catch {
+    return fallback
+  }
+}
+
 export async function createProduct(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
   const { data: { session } } = await supabase.auth.getSession()
 
-  if (!user || !session || user.email !== ADMIN_EMAIL) {
+  if (!session || session.user.email !== ADMIN_EMAIL) {
     redirect('/products?message=Unauthorized%20Admin%20Access')
   }
 
@@ -23,14 +35,15 @@ export async function createProduct(formData: FormData) {
   if (!name || !price || Number(price) <= 0) {
     redirect(`/products/new?message=${encodeURIComponent('Please provide a valid name and price greater than 0.')}`)
   }
-  if (Number(stockQuantity) < 0 || Number.isNaN(Number(stockQuantity))) {
-    redirect(`/products/new?message=${encodeURIComponent('Quantity must be 0 or greater.')}`)
+  const stockNum = Number(stockQuantity)
+  if (!Number.isInteger(stockNum) || stockNum < 0) {
+    redirect(`/products/new?message=${encodeURIComponent('Quantity must be a whole number of 0 or greater.')}`)
   }
 
   const backendFormData = new FormData()
   backendFormData.append('name', name)
   backendFormData.append('price', price)
-  backendFormData.append('stock_quantity', stockQuantity)
+  backendFormData.append('stock_quantity', String(stockNum))
   if (categoryId) {
     backendFormData.append('category_id', categoryId)
   }
@@ -47,9 +60,7 @@ export async function createProduct(formData: FormData) {
   try {
     response = await fetch(`${API_BASE_URL}/products`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-      },
+      headers: { Authorization: `Bearer ${session.access_token}` },
       body: backendFormData,
     })
   } catch {
@@ -57,8 +68,8 @@ export async function createProduct(formData: FormData) {
   }
 
   if (!response.ok) {
-    const errorText = await response.text()
-    redirect(`/products/new?message=${encodeURIComponent(errorText || 'Failed to create product')}`)
+    const msg = await extractErrorMessage(response, 'Failed to create product')
+    redirect(`/products/new?message=${encodeURIComponent(msg)}`)
   }
 
   revalidatePath('/products', 'layout')
@@ -67,10 +78,9 @@ export async function createProduct(formData: FormData) {
 
 export async function updateProduct(productId: string, formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
   const { data: { session } } = await supabase.auth.getSession()
 
-  if (!user || !session || user.email !== ADMIN_EMAIL) {
+  if (!session || session.user.email !== ADMIN_EMAIL) {
     redirect('/products?message=Unauthorized%20Admin%20Access')
   }
 
@@ -83,14 +93,15 @@ export async function updateProduct(productId: string, formData: FormData) {
   if (!name || !price || Number(price) <= 0) {
     redirect(`/products/${productId}/edit?message=${encodeURIComponent('Please provide a valid name and price greater than 0.')}`)
   }
-  if (Number(stockQuantity) < 0 || Number.isNaN(Number(stockQuantity))) {
-    redirect(`/products/${productId}/edit?message=${encodeURIComponent('Quantity must be 0 or greater.')}`)
+  const stockNum = Number(stockQuantity)
+  if (!Number.isInteger(stockNum) || stockNum < 0) {
+    redirect(`/products/${productId}/edit?message=${encodeURIComponent('Quantity must be a whole number of 0 or greater.')}`)
   }
 
   const backendFormData = new FormData()
   backendFormData.append('name', name)
   backendFormData.append('price', price)
-  backendFormData.append('stock_quantity', stockQuantity)
+  backendFormData.append('stock_quantity', String(stockNum))
   if (categoryId) {
     backendFormData.append('category_id', categoryId)
   }
@@ -107,9 +118,7 @@ export async function updateProduct(productId: string, formData: FormData) {
   try {
     response = await fetch(`${API_BASE_URL}/products/${productId}`, {
       method: 'PUT',
-      headers: {
-        Authorization: `Bearer ${session.access_token}`,
-      },
+      headers: { Authorization: `Bearer ${session.access_token}` },
       body: backendFormData,
     })
   } catch {
@@ -117,8 +126,8 @@ export async function updateProduct(productId: string, formData: FormData) {
   }
 
   if (!response.ok) {
-    const errorText = await response.text()
-    redirect(`/products/${productId}/edit?message=${encodeURIComponent(errorText || 'Failed to update product')}`)
+    const msg = await extractErrorMessage(response, 'Failed to update product')
+    redirect(`/products/${productId}/edit?message=${encodeURIComponent(msg)}`)
   }
 
   revalidatePath('/products', 'layout')

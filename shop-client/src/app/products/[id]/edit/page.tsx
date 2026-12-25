@@ -4,11 +4,8 @@ import { updateProduct } from '@/app/products/new/actions'
 import { createClient } from '@/utils/supabase/server'
 import { API_BASE_URL, ADMIN_EMAIL } from '@/lib/config'
 import { ImageDropzone } from '@/components/ImageDropzone'
-
-interface CategoryOption {
-  id: number
-  name: string
-}
+import { CategorySelect, type CategoryOption } from '@/components/CategorySelect'
+import { SubmitButton } from '@/components/SubmitButton'
 
 interface ProductDetail {
   id: number
@@ -30,13 +27,14 @@ async function fetchCategories(): Promise<CategoryOption[]> {
   }
 }
 
-async function fetchProduct(id: string): Promise<ProductDetail | null> {
+async function fetchProduct(id: string): Promise<{ product: ProductDetail | null; unavailable: boolean }> {
   try {
     const res = await fetch(`${API_BASE_URL}/products/${id}`, { cache: 'no-store' })
-    if (!res.ok) return null
-    return await res.json()
+    if (res.status === 404) return { product: null, unavailable: false }
+    if (!res.ok) return { product: null, unavailable: true }
+    return { product: await res.json(), unavailable: false }
   } catch {
-    return null
+    return { product: null, unavailable: true }
   }
 }
 
@@ -57,22 +55,36 @@ export default async function EditProductPage({
     redirect('/products')
   }
 
-  const [product, categories] = await Promise.all([
+  const [{ product, unavailable }, categories] = await Promise.all([
     fetchProduct(id),
     fetchCategories(),
   ])
 
   if (!product) {
     return (
-      <div className="max-w-xl mx-auto py-16 text-center">
-        <h1 className="text-2xl font-bold text-slate-100 mb-3">Product Not Found</h1>
-        <p className="text-slate-400 mb-6">This product may have been removed.</p>
-        <Link
-          href="/products"
-          className="inline-block px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-white font-medium"
-        >
-          Back to Collection
-        </Link>
+      <div className="max-w-xl mx-auto py-16 text-center space-y-4">
+        <h1 className="text-2xl font-bold text-slate-100">
+          {unavailable ? 'Server Temporarily Unavailable' : 'Product Not Found'}
+        </h1>
+        <p className="text-slate-400">
+          {unavailable
+            ? 'The backend server may still be waking up. Please refresh in a few seconds.'
+            : 'This product may have been removed.'}
+        </p>
+        <div className="flex items-center justify-center gap-3">
+          <Link
+            href={`/products/${id}/edit`}
+            className="inline-block px-5 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-slate-100 font-medium text-sm"
+          >
+            Retry
+          </Link>
+          <Link
+            href="/products"
+            className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-white font-medium text-sm"
+          >
+            Back to Collection
+          </Link>
+        </div>
       </div>
     )
   }
@@ -143,24 +155,10 @@ export default async function EditProductPage({
             </div>
           </div>
 
-          <div>
-            <label htmlFor="category_id" className="block text-sm font-medium text-slate-300 mb-2">
-              Category
-            </label>
-            <select
-              id="category_id"
-              name="category_id"
-              defaultValue={product.category_id ?? ''}
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 focus:outline-none focus:border-indigo-500 transition-colors text-slate-100"
-            >
-              <option value="">Select a category...</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CategorySelect
+            initialCategories={categories}
+            defaultValue={product.category_id}
+          />
 
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-slate-300 mb-2">
@@ -189,12 +187,7 @@ export default async function EditProductPage({
             >
               Cancel
             </Link>
-            <button
-              type="submit"
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-8 rounded-lg transition-colors"
-            >
-              Save Changes
-            </button>
+            <SubmitButton label="Save Changes" pendingLabel="Saving Changes..." />
           </div>
         </div>
       </form>

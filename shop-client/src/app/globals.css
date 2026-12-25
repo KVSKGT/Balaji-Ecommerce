@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: dark;
   --background: #020617;
   --foreground: #f8fafc;
 }
@@ -18,4 +19,9 @@ body {
   overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
+}
+
+select option {
+  background-color: #020617;
+  color: #f8fafc;
 }

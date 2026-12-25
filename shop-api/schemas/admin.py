@@ -2,7 +2,8 @@ from datetime import datetime
 from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, UUID4
 
-OrderStatus = Literal["PENDING", "PAID", "SHIPPED", "DELIVERED", "CANCELLED"]
+# Placed orders visible in Admin Users page cannot be reverted to unpaid PENDING
+OrderStatus = Literal["PAID", "SHIPPED", "DELIVERED", "CANCELLED"]
 
 
 class AdminUserSummary(BaseModel):
