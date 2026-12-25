@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { signup } from '@/app/login/actions'
+import { PasswordInput } from '@/components/PasswordInput'
 
 export default async function RegisterPage({
   searchParams,
@@ -28,12 +29,10 @@ export default async function RegisterPage({
         <label className="text-md mt-2" htmlFor="password">
           Password
         </label>
-        <input
+        <PasswordInput
           id="password"
-          className="rounded-md px-4 py-2 bg-slate-900 border border-slate-700 focus:border-indigo-500 outline-none transition-colors"
-          type="password"
           name="password"
-          placeholder="••••••••"
+          autoComplete="new-password"
           minLength={6}
           required
         />

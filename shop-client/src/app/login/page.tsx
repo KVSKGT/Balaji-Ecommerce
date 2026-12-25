@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { login } from './actions'
+import { PasswordInput } from '@/components/PasswordInput'
 
 export default async function LoginPage({
   searchParams,
@@ -36,12 +37,10 @@ export default async function LoginPage({
             Forgot password?
           </Link>
         </div>
-        <input
+        <PasswordInput
           id="password"
-          className="rounded-md px-4 py-2 bg-slate-900 border border-slate-700 focus:border-indigo-500 outline-none transition-colors"
-          type="password"
           name="password"
-          placeholder="••••••••"
+          autoComplete="current-password"
           required
         />
 

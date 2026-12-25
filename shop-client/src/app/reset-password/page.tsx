@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
+import { PasswordInput } from '@/components/PasswordInput'
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = useState('')
@@ -52,29 +53,25 @@ export default function ResetPasswordPage() {
         <label className="text-sm" htmlFor="new_password">
           New Password
         </label>
-        <input
+        <PasswordInput
           id="new_password"
-          type="password"
+          autoComplete="new-password"
           required
           minLength={6}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          className="rounded-md px-4 py-2 bg-slate-900 border border-slate-700 focus:border-indigo-500 outline-none transition-colors"
         />
 
         <label className="text-sm" htmlFor="confirm_password">
           Confirm Password
         </label>
-        <input
+        <PasswordInput
           id="confirm_password"
-          type="password"
+          autoComplete="new-password"
           required
           minLength={6}
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
-          placeholder="••••••••"
-          className="rounded-md px-4 py-2 bg-slate-900 border border-slate-700 focus:border-indigo-500 outline-none transition-colors"
         />
 
         <button
