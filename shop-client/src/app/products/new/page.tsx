@@ -1,6 +1,7 @@
 import { createProduct } from './actions'
 import { createClient } from '@/utils/supabase/server'
 import { API_BASE_URL, ADMIN_EMAIL } from '@/lib/config'
+import { ImageDropzone } from '@/components/ImageDropzone'
 import { redirect } from 'next/navigation'
 
 interface CategoryOption {
@@ -129,24 +130,7 @@ export default async function NewProductPage({
             />
           </div>
 
-          <div>
-            <label htmlFor="image" className="block text-sm font-medium text-slate-300 mb-2">
-              Product Image
-            </label>
-            <div className="border-2 border-dashed border-slate-700 rounded-lg p-8 text-center hover:bg-slate-800/50 transition-colors cursor-pointer relative">
-              <input
-                id="image"
-                type="file"
-                name="image"
-                accept="image/*"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              <div className="text-slate-400">
-                <p className="font-medium text-slate-300">Click or drag image to upload</p>
-                <p className="text-sm mt-1">PNG, JPG up to 10MB</p>
-              </div>
-            </div>
-          </div>
+          <ImageDropzone name="image" label="Product Image" />
 
           <div className="pt-4 flex justify-end">
             <button

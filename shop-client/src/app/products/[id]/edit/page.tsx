@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { updateProduct } from '@/app/products/new/actions'
 import { createClient } from '@/utils/supabase/server'
 import { API_BASE_URL, ADMIN_EMAIL } from '@/lib/config'
+import { ImageDropzone } from '@/components/ImageDropzone'
 
 interface CategoryOption {
   id: number
@@ -174,31 +175,12 @@ export default async function EditProductPage({
             />
           </div>
 
-          <div>
-            <label htmlFor="image" className="block text-sm font-medium text-slate-300 mb-2">
-              Replace Product Image (optional)
-            </label>
-            {product.image_url && (
-              <img
-                src={product.image_url}
-                alt={product.name}
-                className="w-24 h-24 object-cover rounded-lg border border-slate-700 mb-3"
-              />
-            )}
-            <div className="border-2 border-dashed border-slate-700 rounded-lg p-6 text-center hover:bg-slate-800/50 transition-colors cursor-pointer relative">
-              <input
-                id="image"
-                type="file"
-                name="image"
-                accept="image/*"
-                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-              />
-              <div className="text-slate-400 text-sm">
-                <p className="font-medium text-slate-300">Click or drag a new image to replace</p>
-                <p className="mt-1">Leave empty to keep the current image</p>
-              </div>
-            </div>
-          </div>
+          <ImageDropzone
+            name="image"
+            label="Replace Product Image (optional)"
+            initialImageUrl={product.image_url}
+            helperText="PNG, JPG, WEBP up to 10MB — leave empty to keep the current image"
+          />
 
           <div className="pt-4 flex justify-end gap-3">
             <Link
