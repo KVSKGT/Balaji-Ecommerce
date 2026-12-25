@@ -1,4 +1,5 @@
 import logging
+import os
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Form, UploadFile, File
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,6 +16,37 @@ from services.supabase_storage_service import upload_file_to_supabase, delete_fi
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/products", tags=["products"])
+
+ALLOWED_IMAGE_TYPES = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+}
+ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+MAX_IMAGE_BYTES = 10 * 1024 * 1024  # 10 MB
+
+
+def _validate_and_read_image(content: bytes, filename: str | None, content_type: str | None) -> tuple[str, str]:
+    if len(content) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=400, detail="Image size must not exceed 10 MB")
+    mime = (content_type or "").split(";", 1)[0].strip().lower()
+    ext = os.path.splitext(filename or "")[1].lower()
+    if mime not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Only JPEG, PNG, and WebP images are allowed",
+        )
+    if ext and ext not in ALLOWED_IMAGE_EXTS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported image file extension (use .jpg, .png, or .webp)",
+        )
+    safe_filename = filename or f"product{ALLOWED_IMAGE_TYPES[mime]}"
+    return safe_filename, mime
+
+
+def _escape_like(term: str) -> str:
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 async def _fetch_product(db: AsyncSession, product_id: int) -> Product | None:
@@ -55,11 +87,14 @@ async def list_products(
         if parsed_ids:
             stmt = stmt.where(Product.category_id.in_(parsed_ids))
     if q and q.strip():
-        pattern = f"%{q.strip()}%"
-        stmt = stmt.where(Product.name.ilike(pattern) | Product.description.ilike(pattern))
-    if min_price is not None:
+        pattern = f"%{_escape_like(q.strip())}%"
+        stmt = stmt.where(
+            Product.name.ilike(pattern, escape="\\")
+            | Product.description.ilike(pattern, escape="\\")
+        )
+    if min_price is not None and min_price >= 0:
         stmt = stmt.where(Product.price >= min_price)
-    if max_price is not None:
+    if max_price is not None and max_price >= 0:
         stmt = stmt.where(Product.price <= max_price)
     stmt = stmt.order_by(Product.id.desc())
     result = await db.execute(stmt)
@@ -117,7 +152,8 @@ async def create_product(
         if image and image.filename:
             content = await image.read()
             if content:
-                image_url = upload_file_to_supabase(content, image.filename, image.content_type)
+                safe_name, mime = _validate_and_read_image(content, image.filename, image.content_type)
+                image_url = upload_file_to_supabase(content, safe_name, mime)
 
         product = Product(
             name=clean_name,
@@ -133,9 +169,13 @@ async def create_product(
         product = await _fetch_product(db, product.id)
     except HTTPException:
         await db.rollback()
+        if image_url:
+            delete_file_from_supabase(image_url)
         raise
     except Exception:
         await db.rollback()
+        if image_url:
+            delete_file_from_supabase(image_url)
         logger.exception("Failed to create product")
         raise HTTPException(status_code=500, detail="Failed to create product")
 
@@ -179,7 +219,8 @@ async def update_product(
         if image and image.filename:
             content = await image.read()
             if content:
-                new_image_url = upload_file_to_supabase(content, image.filename, image.content_type)
+                safe_name, mime = _validate_and_read_image(content, image.filename, image.content_type)
+                new_image_url = upload_file_to_supabase(content, safe_name, mime)
                 product.image_url = new_image_url
 
         product.name = clean_name
@@ -192,9 +233,13 @@ async def update_product(
         product = await _fetch_product(db, product.id)
     except HTTPException:
         await db.rollback()
+        if new_image_url:
+            delete_file_from_supabase(new_image_url)
         raise
     except Exception:
         await db.rollback()
+        if new_image_url:
+            delete_file_from_supabase(new_image_url)
         logger.exception("Failed to update product %s", product_id)
         raise HTTPException(status_code=500, detail="Failed to update product")
 

@@ -82,5 +82,5 @@ async def get_order_invoice(
     db: AsyncSession = Depends(get_db),
     current_user: dict = Depends(get_current_user),
 ):
-    is_admin = current_user.get("email") == settings.ADMIN_EMAIL
+    is_admin = (current_user.get("email") or "").strip().lower() == settings.ADMIN_EMAIL.strip().lower()
     return await build_gst_invoice(db, order_id, current_user["sub"], is_admin)

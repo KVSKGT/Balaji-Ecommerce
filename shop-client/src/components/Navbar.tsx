@@ -70,6 +70,7 @@ export function Navbar() {
       setUserEmail(email)
       setDisplayName(resolvedName)
       setAccessToken(session?.access_token ?? null)
+      if (!session) setCartCount(0)
       setReady(true)
     }
 

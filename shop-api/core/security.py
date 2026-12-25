@@ -70,10 +70,12 @@ def _verify_jwt_locally(token: str) -> dict | None:
         if not jwk_key:
             return None
 
+        expected_issuer = f"{settings.SUPABASE_URL.rstrip('/')}/auth/v1"
         payload = jwt.decode(
             token,
             jwk_key,
             algorithms=[alg],
+            issuer=expected_issuer,
             options={"verify_aud": False},
         )
         return {
@@ -156,7 +158,8 @@ def get_current_user(payload: dict = Depends(verify_token)) -> dict:
 
 
 def get_admin_user(current_user: dict = Depends(get_current_user)) -> dict:
-    if current_user.get("email") != settings.ADMIN_EMAIL:
+    user_email = (current_user.get("email") or "").strip().lower()
+    if not user_email or user_email != settings.ADMIN_EMAIL.strip().lower():
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized as admin",
