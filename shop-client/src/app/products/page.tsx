@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { API_BASE_URL, ADMIN_EMAIL } from '@/lib/config'
+import { API_BASE_URL, isAdminUser } from '@/lib/config'
 
 interface CategoryRecord {
   id: number
@@ -237,11 +237,11 @@ export default function ProductsPage() {
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getSession().then(({ data }) => {
-      setIsAdmin(data.session?.user?.email === ADMIN_EMAIL)
+      setIsAdmin(isAdminUser(data.session?.user))
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAdmin(session?.user?.email === ADMIN_EMAIL)
+      setIsAdmin(isAdminUser(session?.user))
     })
 
     fetch(`${API_BASE_URL}/categories`)

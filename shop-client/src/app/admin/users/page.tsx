@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
-import { API_BASE_URL, ADMIN_EMAIL } from "@/lib/config";
+import { API_BASE_URL, isAdminUser } from "@/lib/config";
 import { downloadGstInvoice } from "@/lib/invoice";
 
 type OrderStatus = "PAID" | "SHIPPED" | "DELIVERED" | "CANCELLED";
@@ -105,7 +105,7 @@ export default function AdminUsersPage() {
         router.push("/login");
         return;
       }
-      if (session.user.email !== ADMIN_EMAIL) {
+      if (!isAdminUser(session.user)) {
         router.replace("/products");
         return;
       }

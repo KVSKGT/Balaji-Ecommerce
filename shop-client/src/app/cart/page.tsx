@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { createClient } from "@/utils/supabase/client";
-import { API_BASE_URL, ADMIN_EMAIL } from "@/lib/config";
+import { API_BASE_URL, isAdminUser } from "@/lib/config";
 
 interface CartItem {
   id: number;
@@ -96,7 +96,7 @@ export default function CartPage() {
         router.push("/login");
         return;
       }
-      if (session.user.email === ADMIN_EMAIL) {
+      if (isAdminUser(session.user)) {
         router.replace("/products");
         return;
       }

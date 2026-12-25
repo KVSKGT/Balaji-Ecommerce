@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
-import { API_BASE_URL, ADMIN_EMAIL } from '@/lib/config'
+import { API_BASE_URL, isAdminUser } from '@/lib/config'
 
 async function extractErrorMessage(response: Response, fallback: string): Promise<string> {
   try {
@@ -22,7 +22,7 @@ export async function createProduct(formData: FormData) {
   const supabase = await createClient()
   const { data: { session } } = await supabase.auth.getSession()
 
-  if (!session || session.user.email !== ADMIN_EMAIL) {
+  if (!session || !isAdminUser(session.user)) {
     redirect('/products?message=Unauthorized%20Admin%20Access')
   }
 
@@ -80,7 +80,7 @@ export async function updateProduct(productId: string, formData: FormData) {
   const supabase = await createClient()
   const { data: { session } } = await supabase.auth.getSession()
 
-  if (!session || session.user.email !== ADMIN_EMAIL) {
+  if (!session || !isAdminUser(session.user)) {
     redirect('/products?message=Unauthorized%20Admin%20Access')
   }
 

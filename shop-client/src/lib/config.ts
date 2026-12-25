@@ -2,10 +2,18 @@ export const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
-export const ADMIN_EMAIL =
-  process.env.NEXT_PUBLIC_ADMIN_EMAIL || "tobeyspideymail2002@gmail.com";
+/**
+ * Checks whether a Supabase user or JWT claims object carries the admin role
+ * inside server-controlled `app_metadata` (cannot be modified by end users).
+ */
+export function isAdminUser(
+  userOrClaims: { app_metadata?: Record<string, unknown> | null } | null | undefined
+): boolean {
+  const role = userOrClaims?.app_metadata?.role;
+  return typeof role === "string" && role.trim().toLowerCase() === "admin";
+}
 
-// Update these with your exact shop location & Google Maps share link before going live
+// Store location & Google Maps share link
 export const STORE_LOCATION_LABEL =
   process.env.NEXT_PUBLIC_STORE_LOCATION_LABEL || "Store Location";
 

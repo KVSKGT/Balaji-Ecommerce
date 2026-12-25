@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { API_BASE_URL, ADMIN_EMAIL, STORE_LOCATION_LABEL, STORE_MAP_URL } from '@/lib/config'
+import { API_BASE_URL, isAdminUser, STORE_LOCATION_LABEL, STORE_MAP_URL } from '@/lib/config'
 
 interface CartItemCountRow {
   quantity: number
@@ -32,11 +32,10 @@ export function Navbar() {
   const [userEmail, setUserEmail] = useState<string | null>(null)
   const [displayName, setDisplayName] = useState<string | null>(null)
   const [accessToken, setAccessToken] = useState<string | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
   const [cartCount, setCartCount] = useState<number>(0)
   const [ready, setReady] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  const isAdmin = userEmail === ADMIN_EMAIL
 
   const fetchCartCount = useCallback(async (token: string) => {
     try {
@@ -59,7 +58,11 @@ export function Navbar() {
     const syncFromSession = (
       session: {
         access_token?: string
-        user?: { email?: string; user_metadata?: Record<string, unknown> }
+        user?: {
+          email?: string
+          app_metadata?: Record<string, unknown>
+          user_metadata?: Record<string, unknown>
+        }
       } | null
     ) => {
       if (!active) return
@@ -70,6 +73,7 @@ export function Navbar() {
       setUserEmail(email)
       setDisplayName(resolvedName)
       setAccessToken(session?.access_token ?? null)
+      setIsAdmin(isAdminUser(session?.user))
       if (!session) setCartCount(0)
       setReady(true)
     }

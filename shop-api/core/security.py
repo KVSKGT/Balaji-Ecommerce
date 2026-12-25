@@ -81,6 +81,7 @@ def _verify_jwt_locally(token: str) -> dict | None:
         return {
             "sub": str(payload["sub"]),
             "email": payload.get("email"),
+            "app_metadata": payload.get("app_metadata") or {},
             "claims": payload,
         }
     except JWTError:
@@ -109,6 +110,13 @@ def parse_user_uuid(user_id: str | None) -> uuid.UUID:
         )
 
 
+def is_admin_user(user_payload: dict | None) -> bool:
+    if not user_payload:
+        return False
+    app_meta = user_payload.get("app_metadata") or {}
+    return str(app_meta.get("role") or "").strip().lower() == "admin"
+
+
 def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) -> dict:
     token = credentials.credentials
     if not token:
@@ -118,12 +126,10 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) 
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # Fast path: local ES256/RS256 verification via cached JWKS (<1ms)
     local_user = _verify_jwt_locally(token)
     if local_user is not None:
         return local_user
 
-    # Fallback: remote Supabase Auth verification
     try:
         supabase = get_supabase_client()
         user_res = supabase.auth.get_user(token)
@@ -144,6 +150,7 @@ def verify_token(credentials: HTTPAuthorizationCredentials = Depends(security)) 
     return {
         "sub": str(user_res.user.id),
         "email": user_res.user.email,
+        "app_metadata": user_res.user.app_metadata or {},
         "user": user_res.user,
     }
 
@@ -158,8 +165,7 @@ def get_current_user(payload: dict = Depends(verify_token)) -> dict:
 
 
 def get_admin_user(current_user: dict = Depends(get_current_user)) -> dict:
-    user_email = (current_user.get("email") or "").strip().lower()
-    if not user_email or user_email != settings.ADMIN_EMAIL.strip().lower():
+    if not is_admin_user(current_user):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized as admin",

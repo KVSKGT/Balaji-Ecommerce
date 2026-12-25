@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { updateProduct } from '@/app/products/new/actions'
 import { createClient } from '@/utils/supabase/server'
-import { API_BASE_URL, ADMIN_EMAIL } from '@/lib/config'
+import { API_BASE_URL, isAdminUser } from '@/lib/config'
 import { ImageDropzone } from '@/components/ImageDropzone'
 import { CategorySelect, type CategoryOption } from '@/components/CategorySelect'
 import { SubmitButton } from '@/components/SubmitButton'
@@ -49,9 +49,7 @@ export default async function EditProductPage({
   const { message } = await searchParams
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
-  const email = typeof data?.claims?.email === 'string' ? data.claims.email : null
-
-  if (!email || email !== ADMIN_EMAIL) {
+  if (!isAdminUser(data?.claims)) {
     redirect('/products')
   }
 

@@ -6,7 +6,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from sqlalchemy.orm import joinedload
 
-from core.config import settings
 from core.security import get_admin_user, parse_user_uuid
 from db.session import get_db
 from models.order import Order, OrderItem
@@ -40,15 +39,14 @@ def _list_all_non_admin_users() -> list:
     users = []
     page = 1
     per_page = 100
-    admin_email = settings.ADMIN_EMAIL.strip().lower()
 
     while True:
         batch = supabase.auth.admin.list_users(page=page, per_page=per_page)
         if not batch:
             break
         for user in batch:
-            email = (user.email or "").strip().lower()
-            if email == admin_email:
+            app_meta = user.app_metadata or {}
+            if str(app_meta.get("role") or "").strip().lower() == "admin":
                 continue
             users.append(user)
         if len(batch) < per_page:

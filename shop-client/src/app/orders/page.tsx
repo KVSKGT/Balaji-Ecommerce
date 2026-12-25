@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
-import { API_BASE_URL, ADMIN_EMAIL } from "@/lib/config";
+import { API_BASE_URL, isAdminUser } from "@/lib/config";
 import { downloadGstInvoice } from "@/lib/invoice";
 
 interface OrderItemProduct {
@@ -77,7 +77,7 @@ export default function OrdersPage() {
         router.push("/login");
         return;
       }
-      if (session.user.email === ADMIN_EMAIL) {
+      if (isAdminUser(session.user)) {
         router.replace("/products");
         return;
       }
